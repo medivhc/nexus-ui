@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="refresh" content="15">
+<title>Nexus 驾驶舱 · 全网服务</title>
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+<header class="page-head">
+  <div>
+    <h1>Nexus 驾驶舱</h1>
+    <p class="meta">全网服务 health / metrics / trace 尾部，15 秒自动刷新</p>
+  </div>
+  <dl class="summary" aria-label="总览">
+    <div><dt>服务</dt><dd>{{.Summary.Total}}</dd></div>
+    <div><dt>健康</dt><dd class="ok-text">{{.Summary.Healthy}}</dd></div>
+    <div><dt>异常</dt><dd class="down-text">{{.Summary.Unhealthy}}</dd></div>
+    <div><dt>错误</dt><dd>{{.Summary.Errors}}</dd></div>
+  </dl>
+</header>
+
+<p class="meta">生成于 <time>{{.GeneratedAt}}</time> · 耗时 {{.Duration}} · 注册表 <code>{{.RegistryPath}}</code>{{if .Version}} · {{.Version}}{{end}}</p>
+
+{{if .Warnings}}
+<section class="warnings" aria-label="注册表警告">
+  <h2>注册表警告</h2>
+  <ul>{{range .Warnings}}<li>{{.}}</li>{{end}}</ul>
+</section>
+{{end}}
+
+{{if .Empty}}
+<section class="empty">
+  <h2>没有可展示的服务</h2>
+  <p>注册表中没有有效条目。请检查 <code>{{.RegistryPath}}</code> 里的 <code>yaml</code> 代码块。</p>
+</section>
+{{else}}
+<main class="grid">
+{{range .Services}}
+  <article class="card {{.StatusClass}}" aria-labelledby="svc-{{.Index}}">
+    <header class="card-head">
+      <div>
+        <h2 id="svc-{{.Index}}">{{.Name}}</h2>
+        <p class="mono">{{.BaseURL}}</p>
+      </div>
+      <span class="badge {{.StatusClass}}">{{.StatusLabel}}</span>
+    </header>
+
+    <dl class="facts">
+      <div><dt>health</dt><dd>{{.HealthLine}}</dd></div>
+      <div><dt>版本</dt><dd>{{.VersionLine}}</dd></div>
+      <div><dt>metrics</dt><dd>{{.MetricsLine}}</dd></div>
+    </dl>
+
+    <section class="trace">
+      <h3>trace 尾部{{if .TraceMeta}} <span class="meta">{{.TraceMeta}}</span>{{end}}</h3>
+      {{if .TraceLines}}<pre><code>{{range .TraceLines}}{{.}}
+{{end}}</code></pre>{{else}}<p class="meta">{{.TraceEmpty}}</p>{{end}}
+    </section>
+
+    {{if .Errors}}
+    <section class="errors">
+      <h3>错误</h3>
+      <ul>{{range .Errors}}<li>{{.}}</li>{{end}}</ul>
+    </section>
+    {{end}}
+  </article>
+{{end}}
+</main>
+{{end}}
+
+<footer class="page-foot">
+  <p>只读看板 · <code>GET /api/dashboard</code> 获取 JSON · <code>POST /api/redispatch</code> 触发 platoon 重派</p>
+</footer>
+</body>
+</html>
